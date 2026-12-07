@@ -1,22 +1,63 @@
 module.exports = function (RED) {
+  const CYCLING_PERIODS = ['day', 'week', 'month'];
+
+  // Every action gets the connector client, the vehicle S/N and the input msg and returns
+  // a promise of the connector result ({ client, result }). Unless noted, msg.payload = result.
+  const ACTIONS = {
+    // vehicle
+    vehicles: (cloud) => cloud.getVehicles(),
+    'vehicle-detail': (cloud, sn) => cloud.getVehicleDetail({ sn }),
+    'motor-info': (cloud, sn) => cloud.getMotorInfo({ sn }),
+    'motor-info-v5': (cloud, sn) => cloud.getMotorInfoV5({ sn }),
+    'overall-tally': (cloud, sn) => cloud.getOverallTally({ sn }),
+    'ride-stat': (cloud, sn) => cloud.getRideStat({ sn }),
+    'cycling-statistics': (cloud, sn, msg, config) => cloud.getCyclingStatistics({
+      sn,
+      period: (typeof msg.period === 'string') ? msg.period : (config.period || 'day'),
+    }),
+    'tire-pressure': (cloud, sn) => cloud.getTirePressure({ sn }),
+    'power-status': (cloud, sn) => cloud.getPowerStatus({ sn }),
+    'vehicle-condition': (cloud, sn) => cloud.getVehicleCondition({ sn }),
+    'unread-messages': (cloud, sn) => cloud.getUnreadMessages({ sn }),
+    // battery
+    'battery-info': (cloud, sn) => cloud.getBatteryInfo({ sn }),
+    'battery-info-v5': (cloud, sn) => cloud.getBatteryInfoV5({ sn }),
+    'battery-health': (cloud, sn) => cloud.getBatteryHealth({ sn }),
+    'battery-history': (cloud, sn) => cloud.getBatteryHistory({ sn }),
+    // tracks
+    tracks: (cloud, sn) => cloud.getTracks({ sn, index: 0, pageSize: 10 }),
+    'track-image': (cloud, sn, msg) => {
+      let url;
+      if (typeof msg.url === 'string') {
+        url = msg.url;
+      } else if (typeof msg.payload === 'string' && msg.payload.length > 0) {
+        url = msg.payload;
+      }
+      if (url !== undefined) {
+        return cloud.getTrackImage({ url });
+      }
+      // no URL given: map of the last track
+      return cloud.getTracks({ sn, index: 0, pageSize: 1 }).then((res) => {
+        const items = (res.result && Array.isArray(res.result.items)) ? res.result.items : [];
+        if (items.length === 0 || typeof items[0].track_thumb !== 'string') {
+          return Promise.reject(new Error('No track with a map image found'));
+        }
+        return cloud.getTrackImage({ url: items[0].track_thumb });
+      });
+    },
+    // firmware and service
+    'fw-version': (cloud, sn) => cloud.getFirmwareVersion({ sn }),
+    'update-info': (cloud, sn) => cloud.getUpdateInfo({ sn }),
+    'smart-service': (cloud, sn) => cloud.getSmartServiceStatus({ sn }),
+    // deprecated by NIU, kept for existing flows
+    'vehicle-pos': (cloud, sn) => cloud.getVehiclePos({ sn }),
+  };
+
   function NiuCloudNode(config) {
     RED.nodes.createNode(this, config);
     const node = this;
 
     this.client = RED.nodes.getNode(config.client);
-
-    this.dbglog = (msg, data) => {
-      if (node.client.dbg_low) {
-        node.log(msg);
-        if (data !== undefined) {
-          if (typeof data === 'string' || typeof data === 'number' || typeof data === 'boolean') {
-            node.log(data);
-          } else {
-            node.log(JSON.stringify(data, null, ' '));
-          }
-        }
-      }
-    };
 
     node.status({
       fill: 'grey',
@@ -25,285 +66,120 @@ module.exports = function (RED) {
     });
 
     // Handle status
+    const onConnected = () => {
+      node.status({
+        fill: 'green',
+        shape: 'dot',
+        text: 'Connected',
+      });
+    };
+    const onDisconnected = () => {
+      node.status({
+        fill: 'red',
+        shape: 'ring',
+        text: 'Connection error',
+      });
+    };
     if (this.client) {
-      this.client.on('cloud-connected', () => {
-        node.status({
-          fill: 'green',
-          shape: 'dot',
-          text: 'Connected',
-        });
-      });
-
-      this.client.on('cloud-disconnected', () => {
-        node.status({
-          fill: 'red',
-          shape: 'ring',
-          text: 'Connection error',
-        });
-      });
+      this.client.on('cloud-connected', onConnected);
+      this.client.on('cloud-disconnected', onDisconnected);
     }
 
     // handle cloud request error
-    function handleCloudRequestError(error, name) {
-      node.client.dbglog(`Niu cloud Request Error on ${name}: `, error);
-      if (typeof error === 'object') {
-        if (typeof error.debug === 'object') {
-          node.client.dbglog(`Debug: ${error.debug.date} ${error.debug.funcName}`);
-        }
+    function handleCloudRequestError(cloudError, name, done) {
+      // the connector attaches the client to errors: never log or forward it
+      let error = cloudError;
+      if (typeof cloudError === 'object' && cloudError !== null && !(cloudError instanceof Error)) {
+        const { client: _client, ...safeError } = cloudError; // eslint-disable-line no-unused-vars
+        error = safeError;
+      }
 
-        if (typeof error.error === 'object') {
-          if (error.error === null) {
-            node.client.dbglog('Error: Unknown');
-          } else if (typeof error.error.message === 'string') {
-            node.client.dbglog(`Error: ${error.error.message}`);
-          } else {
-            node.client.dbglog('Error: ');
-            node.client.dbglog(JSON.stringify(error.error, null, 4));
-          }
-        } else if (typeof error.message === 'string') {
-          node.client.dbglog('Error:');
-          node.client.dbglog(error.message);
-        } else {
-          node.client.dbglog('Internal error: Unsupported error');
-          node.client.dbglog(JSON.stringify(error, null, 4));
-        }
-      } else {
-        node.client.dbglog('Error: Unknown');
+      let message = 'Unknown error';
+      if (error instanceof Error) {
+        message = error.message;
+      } else if (error && error.error && typeof error.error.message === 'string') {
+        message = error.error.message;
+      } else if (error && typeof error.message === 'string') {
+        message = error.message;
+      }
+
+      node.client.dbglog(`Niu cloud Request Error on ${name}: ${message}`);
+      if (error && typeof error.debug === 'object') {
+        node.client.dbglog(`Debug: ${error.debug.date} ${error.debug.funcName}`);
       }
 
       // check if token error
-      if (error !== undefined && error.error !== undefined && error.error.message !== undefined) {
-        if (error.error.message.indexOf('TOKEN ERROR') > 0) {
-          node.client.tokenError();
-        }
+      if (/TOKEN ERROR/i.test(message)) {
+        node.client.tokenError();
       }
 
-      error.niuCloud = name;
-      node.error(error);
+      // reported with the msg, so it can be handled by a Catch node
+      done(`NIU cloud ${name}: ${message}`);
     }
 
     function cloudLog(result, name) {
-      if (typeof result === 'object') {
-        const res = { ...result };
-        if (res.client !== undefined && res.client._token !== undefined) {
-          // hide full token from logs
-          res.client._token = `***********${res.client._token.substring(res.client._token.length - 8)}`;
+      if (typeof result === 'object' && result !== null) {
+        // drop the client, the result is enough
+        const { client: _client, ...res } = result; // eslint-disable-line no-unused-vars
+        if (res.result && Buffer.isBuffer(res.result.data)) {
+          res.result = { contentType: res.result.contentType, size: res.result.data.length };
         }
         node.client.dbglog(`cloudLog "${name}"`, res);
       } else {
         node.client.dbglog(`cloudLog "${name}"`, result);
       }
-      return Promise.resolve(result);
+      return result;
     }
-
-    // all niu method
-
-    function getVehicles(msg, send, done) {
-      const name = 'vehicles';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getVehicles())
-        .then((result) => cloudLog(result, name))
-        .then((result) => {
-          const vehicles = result.result;
-          msg.payload = vehicles[0];
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-
-
-    function getMotorInfo(msg, send, done) {
-      const name = 'motor-info';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getMotorInfo({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const motorInfo = result.result;
-          msg.payload = motorInfo;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getOverallTally(msg, send, done) {
-      const name = 'overall-tally';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getOverallTally({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const batteryInfo = result.result;
-          msg.payload = batteryInfo;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getBatteryInfo(msg, send, done) {
-      const name = 'battery-info';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getBatteryInfo({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const batteryInfo = result.result;
-          msg.payload = batteryInfo;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getBatteryHealth(msg, send, done) {
-      const name = 'battery-health';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getBatteryHealth({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const batteryHealth = result.result;
-          msg.payload = batteryHealth;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getFirmwareVersion(msg, send, done) {
-      const name = 'fw-version';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getFirmwareVersion({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const firmwareData = result.result;
-          msg.payload = firmwareData;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getVehiclePos(msg, send, done) {
-      const name = 'vehicle-pos';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getVehiclePos({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const vehiclePos = result.result;
-          msg.payload = vehiclePos;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getUpdateInfo(msg, send, done) {
-      const name = 'update-info';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getUpdateInfo({
-        sn: node.client.vehicleSN,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const updateInfo = result.result;
-          msg.payload = updateInfo;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
-    function getTracks(msg, send, done) {
-      const name = 'tracks';
-      node.client.cloud.setSessionToken({
-        token: node.client.getToken(),
-      }).then((result) => result.client.getTracks({
-        sn: node.client.vehicleSN,
-        index: 0,
-        pageSize: 10,
-      })).then((result) => cloudLog(result, name))
-        .then((result) => {
-          const tracks = result.result;
-          msg.payload = tracks;
-          send(msg);
-          if (done) { done(); }
-        })
-        .catch((err) => {
-          handleCloudRequestError(err, name);
-        });
-    }
-
 
     // Handle input event
     node.on('input', (msg, send, done) => {
-      node.client.dbglog(`Action: ${config.action}`);
-      switch (config.action) {
-        case 'vehicles':
-          getVehicles(msg, send, done);
-          break;
-        case 'motor-info':
-          getMotorInfo(msg, send, done);
-          break;
-        case 'overall-tally':
-          getOverallTally(msg, send, done);
-          break;
-        case 'battery-info':
-          getBatteryInfo(msg, send, done);
-          break;
-        case 'battery-health':
-          getBatteryHealth(msg, send, done);
-          break;
-        case 'fw-version':
-          getFirmwareVersion(msg, send, done);
-          break;
-        case 'vehicle-pos':
-          getVehiclePos(msg, send, done);
-          break;
-        case 'update-info':
-          getUpdateInfo(msg, send, done);
-          break;
-        case 'tracks':
-          getTracks(msg, send, done);
-          break;
-        default:
-          break;
+      const name = config.action;
+      const action = ACTIONS[name];
+
+      if (!node.client) {
+        done('NIU cloud: missing connection configuration');
+        return;
       }
+      if (action === undefined) {
+        done(`NIU cloud: unknown action "${name}"`);
+        return;
+      }
+      if (name === 'cycling-statistics' && typeof msg.period === 'string' && !CYCLING_PERIODS.includes(msg.period)) {
+        done(`NIU cloud ${name}: invalid msg.period "${msg.period}", use ${CYCLING_PERIODS.join(', ')}`);
+        return;
+      }
+
+      node.client.dbglog(`Action: ${name}`);
+      const { cloud } = node.client;
+
+      cloud.setSessionToken({
+        token: node.client.getToken(),
+      }).then(() => action(cloud, node.client.vehicleSN, msg, config))
+        .then((result) => cloudLog(result, name))
+        .then((result) => {
+          if (name === 'vehicles') {
+            msg.payload = result.result[0];
+          } else if (name === 'track-image') {
+            msg.payload = result.result.data;
+            msg.contentType = result.result.contentType;
+          } else {
+            msg.payload = result.result;
+          }
+          send(msg);
+          done();
+        })
+        .catch((err) => {
+          handleCloudRequestError(err, name, done);
+        });
     });
 
     node.on('close', (removed, done) => {
-      if (removed) {
-        // This node has been disabled/deleted
-      } else {
+      // the config node may outlive this node (partial deploy): don't leak listeners
+      if (node.client) {
+        node.client.removeListener('cloud-connected', onConnected);
+        node.client.removeListener('cloud-disconnected', onDisconnected);
+      }
+      if (!removed) {
         node.status({
           fill: 'grey',
           shape: 'ring',

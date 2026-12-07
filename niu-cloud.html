@@ -16,18 +16,27 @@
         required: true,
         validate: RED.validators.regex(/^[^-].+$/),
       },
+      period: {
+        value: 'day',
+        required: false,
+      },
     },
     inputs: 1,
     outputs: 1,
     icon: 'niu-logo.png',
     label() {
+      if (this.name) return this.name;
       if (this.action && this.action !== '-') return this.action;
-      return this.name || 'niu-cloud';
+      return 'niu-cloud';
     },
-
+    oneditprepare() {
+      const toggle = () => {
+        $('#niu-cloud-period-row').toggle($('#node-input-action').val() === 'cycling-statistics');
+      };
+      $('#node-input-action').on('change', toggle);
+      toggle();
+    },
   });
-
-  
 </script>
 
 <script type="text/x-red" data-template-name="niu-cloud">
@@ -39,23 +48,99 @@
         <label for="node-input-action"><i class="fa fa-list"></i> <span>Action</span></label>
         <select id="node-input-action" style="width:70%">
             <option value="-" selected>Choose an action...</option>
-            <option value="vehicles" >Vehicles</option>
-            <option value="motor-info" >Motor info</option>
-            <option value="overall-tally" >Overall Tally</option>
-            <option value="battery-info" >Battery info</option>
-            <option value="battery-health" >Battery health</option>
-            <option value="fw-version" >FW Version</option>
-            <option value="vehicle-pos" >Vehicle position</option>
-            <option value="update-info" >Update info</option>
-            <option value="tracks" >Tracks</option>
+            <optgroup label="Vehicle">
+                <option value="vehicles">Vehicles</option>
+                <option value="vehicle-detail">Vehicle detail</option>
+                <option value="motor-info-v5">Motor info (v5)</option>
+                <option value="motor-info">Motor info (v3)</option>
+                <option value="overall-tally">Overall Tally</option>
+                <option value="ride-stat">Ride statistics (week)</option>
+                <option value="cycling-statistics">Cycling statistics</option>
+                <option value="tire-pressure">Tire pressure</option>
+                <option value="power-status">Power status</option>
+                <option value="vehicle-condition">Vehicle condition</option>
+                <option value="unread-messages">Unread messages</option>
+            </optgroup>
+            <optgroup label="Battery">
+                <option value="battery-info-v5">Battery info (v5)</option>
+                <option value="battery-info">Battery info (v3)</option>
+                <option value="battery-health">Battery health</option>
+                <option value="battery-history">Battery history</option>
+            </optgroup>
+            <optgroup label="Tracks">
+                <option value="tracks">Tracks</option>
+                <option value="track-image">Track image</option>
+            </optgroup>
+            <optgroup label="Firmware and service">
+                <option value="fw-version">FW Version</option>
+                <option value="update-info">Update info</option>
+                <option value="smart-service">Smart service status</option>
+            </optgroup>
+            <optgroup label="Deprecated">
+                <option value="vehicle-pos">Vehicle position (use Motor info v5)</option>
+            </optgroup>
         </select>
-     </div>
+    </div>
+    <div class="form-row" id="niu-cloud-period-row">
+        <label for="node-input-period"><i class="fa fa-calendar"></i> <span>Period</span></label>
+        <select id="node-input-period" style="width:70%">
+            <option value="day">Day</option>
+            <option value="week">Week</option>
+            <option value="month">Month</option>
+        </select>
+    </div>
     <div class="form-row">
-      <label for="node-config-input-name"><i class="fa fa-tag"></i> <span>Name</span></label>
-      <input type="text" id="node-config-input-name" data-i18n="[placeholder]node-red:common.label.name">
+      <label for="node-input-name"><i class="fa fa-tag"></i> <span>Name</span></label>
+      <input type="text" id="node-input-name" data-i18n="[placeholder]node-red:common.label.name">
     </div>
 </script>
 
 <script type="text/x-red" data-help-name="niu-cloud">
-    <p>A simple node that retrieves information from the NIU Cloud </p>
+    <p>Retrieves information about the vehicle selected in the connection from the NIU Cloud.</p>
+
+    <h3>Inputs</h3>
+    <p>Any message triggers the selected action.</p>
+    <dl class="message-properties">
+        <dt class="optional">period <span class="property-type">string</span></dt>
+        <dd><b>Cycling statistics</b> only: <code>day</code>, <code>week</code> or <code>month</code>, overrides the period of the node.</dd>
+        <dt class="optional">url <span class="property-type">string</span></dt>
+        <dd><b>Track image</b> only: map image URL (<code>track_thumb</code> of a track). <code>msg.payload</code> is used too,
+            if it is a string. Without URL, the map of the last track is downloaded. Only HTTPS URLs of NIU hosts are accepted.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">object | Buffer</span></dt>
+        <dd>The data returned by the NIU Cloud. <b>Track image</b> returns the image as a Buffer.</dd>
+        <dt class="optional">contentType <span class="property-type">string</span></dt>
+        <dd><b>Track image</b> only: MIME type of the image, e.g. <code>image/png</code>.</dd>
+    </dl>
+
+    <h3>Actions</h3>
+    <dl>
+        <dt>Vehicles</dt><dd>The first vehicle of the account.</dd>
+        <dt>Vehicle detail</dt><dd>Vehicle details, e.g. the number of batteries.</dd>
+        <dt>Motor info (v5)</dt><dd>Current state of the vehicle, incl. position, tires, head light, charging time, dash cam.</dd>
+        <dt>Motor info (v3)</dt><dd>Current state of the vehicle (older API).</dd>
+        <dt>Overall Tally</dt><dd>Total mileage and number of days the vehicle is in use.</dd>
+        <dt>Ride statistics (week)</dt><dd>Mileage of this week, last week and total.</dd>
+        <dt>Cycling statistics</dt><dd>Riding statistics per day, week or month (last 30 periods).</dd>
+        <dt>Tire pressure</dt><dd>Real time tire pressure and temperature (vehicles with tire gauge).</dd>
+        <dt>Power status</dt><dd>Power status of the vehicle.</dd>
+        <dt>Vehicle condition</dt><dd>Diagnosis cards, as shown in the NIU app.</dd>
+        <dt>Unread messages</dt><dd>Number of unread vehicle messages (e.g. alarms) and the latest message.</dd>
+        <dt>Battery info (v5)</dt><dd>Battery info for vehicles with up to 3 batteries.</dd>
+        <dt>Battery info (v3)</dt><dd>Battery info for vehicles with up to 2 batteries (older API).</dd>
+        <dt>Battery health</dt><dd>Battery health and charging cycles.</dd>
+        <dt>Battery history</dt><dd>Batteries currently used and used before.</dd>
+        <dt>Tracks</dt><dd>The last 10 recorded tracks.</dd>
+        <dt>Track image</dt><dd>Map image of a track.</dd>
+        <dt>FW Version</dt><dd>Firmware version and available updates.</dd>
+        <dt>Update info</dt><dd>Update information.</dd>
+        <dt>Smart service status</dt><dd>End date and remaining days of the NIU smart service.</dd>
+        <dt>Vehicle position</dt><dd>Deprecated: no longer used by the NIU app, use <b>Motor info (v5)</b> (<code>postion</code>).</dd>
+    </dl>
+
+    <h3>Errors</h3>
+    <p>Errors are reported with the input message, so they can be handled with a <b>Catch</b> node.</p>
 </script>

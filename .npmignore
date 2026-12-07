@@ -74,3 +74,4 @@ package-lock.json
 *.csv
 .eslintignore
 .eslintrc.json
+eslint.config.mjs

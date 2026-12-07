@@ -200,5 +200,15 @@
 </script>
 
 <script type="text/x-red" data-help-name="niu-cloud-client">
-  <p>A simple node that retrieves information from the NIU Cloud </p>
+  <p>Connection to the NIU Cloud, used by the <b>niu-cloud</b> nodes.</p>
+
+  <h3>Details</h3>
+  <p>Enter the credentials of your NIU account, click on <b>Token</b> to log in, then select the vehicle and save.</p>
+  <dl>
+    <dt>Debug Logs</dt>
+    <dd>Logs the actions and the received data in the Node-RED log. The session token is never logged.</dd>
+    <dt>Debug Cloud</dt>
+    <dd>Prints every NIU Cloud response to the console. <b>Warning:</b> responses contain personal data
+      (vehicle position, VIN, tracks): don't enable it in production.</dd>
+  </dl>
 </script>

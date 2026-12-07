@@ -6,6 +6,34 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
+### Breaking changes
+- Minimum Node version is 22.0.0 (required by `niu-cloud-connector` 2.0.0)
+- Errors are reported with the input message (`done(error)`), so they can be handled with a Catch node; the error is a text (`NIU cloud <action>: <message>`) instead of the connector error object
+- Error messages of the connector changed, e.g. "Bad request." is now "Bad request (HTTP xxx)." and login, JSON and NIU cloud errors are no longer reported as "Fetch error."
+
+### Added
+- New actions: Vehicle detail, Motor info (v5), Battery info (v5), Ride statistics, Cycling statistics (day / week / month, `msg.period`), Tire pressure, Power status, Battery history, Vehicle condition, Unread messages, Track image, Smart service status
+- Help text for the nodes
+
+### Changed
+- Updated `niu-cloud-connector` to 2.0.0 (NIU app 5.12.2 requests, request timeout, v5 API for Overall Tally); see its [changelog](https://github.com/gablau/niu-cloud-connector/blob/master/CHANGELOG.md)
+- `niu-cloud-connector` is bundled in `lib/niu-cloud-connector` instead of being a git dependency: npm 12 refuses git dependencies by default, so the installation failed
+- The node label shows the name, if set, otherwise the action
+- Vehicle position marked as deprecated (no longer used by the NIU app), use Motor info (v5)
+
+### Fixed
+- Name of the niu-cloud node was not saved
+- Status listeners of the niu-cloud node were not removed on redeploy (memory leak)
+- Token errors were not detected when "TOKEN ERROR" was at the start of the message or in lower case
+
+### Security
+- The session token is no longer written to the Node-RED log, debug sidebar or console with errors and debug logs
+- Debug logs no longer overwrite the session token of the shared connector client
+- Debug Cloud help warns that the NIU Cloud responses contain personal data
+- Updated dev dependencies (eslint, cross-spawn, brace-expansion, minimatch, source-map-js) to fix known vulnerabilities
+
 ## [1.2.1] - 2026-09-11
 
 ### Changed

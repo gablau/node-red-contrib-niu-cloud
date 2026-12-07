@@ -463,6 +463,595 @@
         ]
     },
     {
+        "id": "fec52436f7919a51",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 120,
+        "wires": [
+            [
+                "d7e6af4cbbab70b3"
+            ]
+        ]
+    },
+    {
+        "id": "d7e6af4cbbab70b3",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "vehicle-detail",
+        "x": 910,
+        "y": 120,
+        "wires": [
+            [
+                "2938ff87abe91710"
+            ]
+        ]
+    },
+    {
+        "id": "2938ff87abe91710",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "792f5fdf17c728c7",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 180,
+        "wires": [
+            [
+                "8068fa5301c166f2"
+            ]
+        ]
+    },
+    {
+        "id": "8068fa5301c166f2",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "motor-info-v5",
+        "x": 910,
+        "y": 180,
+        "wires": [
+            [
+                "51dbe643b02b1cd7"
+            ]
+        ]
+    },
+    {
+        "id": "51dbe643b02b1cd7",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "b0d54241149ea3b2",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 240,
+        "wires": [
+            [
+                "ef0577e5a592ea9d"
+            ]
+        ]
+    },
+    {
+        "id": "ef0577e5a592ea9d",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "ride-stat",
+        "x": 910,
+        "y": 240,
+        "wires": [
+            [
+                "1017f3a87002632f"
+            ]
+        ]
+    },
+    {
+        "id": "1017f3a87002632f",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "8ad2573621ee8558",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 300,
+        "wires": [
+            [
+                "531f95a20194e56e"
+            ]
+        ]
+    },
+    {
+        "id": "531f95a20194e56e",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "cycling-statistics",
+        "period": "day",
+        "x": 910,
+        "y": 300,
+        "wires": [
+            [
+                "752b2a4de3279e75"
+            ]
+        ]
+    },
+    {
+        "id": "752b2a4de3279e75",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "fd4bc73635ffb6a5",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 360,
+        "wires": [
+            [
+                "1499e34ae6c78ffe"
+            ]
+        ]
+    },
+    {
+        "id": "1499e34ae6c78ffe",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "tire-pressure",
+        "x": 910,
+        "y": 360,
+        "wires": [
+            [
+                "9dd5b1e998d1bf90"
+            ]
+        ]
+    },
+    {
+        "id": "9dd5b1e998d1bf90",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "8dae982879e307e8",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 420,
+        "wires": [
+            [
+                "bfecb027f121f150"
+            ]
+        ]
+    },
+    {
+        "id": "bfecb027f121f150",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "power-status",
+        "x": 910,
+        "y": 420,
+        "wires": [
+            [
+                "de92a2b491e7c90a"
+            ]
+        ]
+    },
+    {
+        "id": "de92a2b491e7c90a",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "48fe9a687d43bee5",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 480,
+        "wires": [
+            [
+                "58763dc025d7dc83"
+            ]
+        ]
+    },
+    {
+        "id": "58763dc025d7dc83",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "vehicle-condition",
+        "x": 910,
+        "y": 480,
+        "wires": [
+            [
+                "ca1f4d64e2be656f"
+            ]
+        ]
+    },
+    {
+        "id": "ca1f4d64e2be656f",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "bd722702ec855053",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 540,
+        "wires": [
+            [
+                "91347434d4bac6a0"
+            ]
+        ]
+    },
+    {
+        "id": "91347434d4bac6a0",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "unread-messages",
+        "x": 910,
+        "y": 540,
+        "wires": [
+            [
+                "f5732a5d3be9980b"
+            ]
+        ]
+    },
+    {
+        "id": "f5732a5d3be9980b",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "4e21cb5f62a0bfd7",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 600,
+        "wires": [
+            [
+                "428f7199be31cf10"
+            ]
+        ]
+    },
+    {
+        "id": "428f7199be31cf10",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "battery-info-v5",
+        "x": 910,
+        "y": 600,
+        "wires": [
+            [
+                "dc9c0d3fc25b7e11"
+            ]
+        ]
+    },
+    {
+        "id": "dc9c0d3fc25b7e11",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "1f29233669c08b28",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 660,
+        "wires": [
+            [
+                "5077f8d36ea27b58"
+            ]
+        ]
+    },
+    {
+        "id": "5077f8d36ea27b58",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "battery-history",
+        "x": 910,
+        "y": 660,
+        "wires": [
+            [
+                "d77520d97bcacaa1"
+            ]
+        ]
+    },
+    {
+        "id": "d77520d97bcacaa1",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "324f21c45e0efd5e",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 720,
+        "wires": [
+            [
+                "59a9e1bbba382e89"
+            ]
+        ]
+    },
+    {
+        "id": "59a9e1bbba382e89",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "track-image",
+        "x": 910,
+        "y": 720,
+        "wires": [
+            [
+                "9625837138a3caa8"
+            ]
+        ]
+    },
+    {
+        "id": "9625837138a3caa8",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "929d165811df5414",
+        "type": "inject",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 720,
+        "y": 780,
+        "wires": [
+            [
+                "9f216e21c0cb0cdc"
+            ]
+        ]
+    },
+    {
+        "id": "9f216e21c0cb0cdc",
+        "type": "niu-cloud",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "client": "23c673f3591e11f9",
+        "action": "smart-service",
+        "x": 910,
+        "y": 780,
+        "wires": [
+            [
+                "48be02bfc99db560"
+            ]
+        ]
+    },
+    {
+        "id": "48be02bfc99db560",
+        "type": "debug",
+        "z": "bc1078d8.3bd6f8",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 1100,
+        "y": 780,
+        "wires": []
+    },
+    {
         "id": "23c673f3591e11f9",
         "type": "niu-cloud-client",
         "dbg_low": true,

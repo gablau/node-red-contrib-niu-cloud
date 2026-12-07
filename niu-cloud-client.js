@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-const niuCloudConnector = require('niu-cloud-connector');
+const niuCloudConnector = require('./lib/niu-cloud-connector');
 
 module.exports = function (RED) {
   function NiuCloudClientNode(conf) {
@@ -92,7 +92,7 @@ module.exports = function (RED) {
     const data = req.body;
     let pwd = data.niu_password;
 
-    if (pwd === '__PWRD__' && node.credentials) {
+    if (pwd === '__PWRD__' && node && node.credentials) {
       pwd = node.credentials.niu_password;
     }
 
@@ -120,7 +120,8 @@ module.exports = function (RED) {
           vehicles.forEach((vehicle) => list.push({ sn: vehicle.sn, type: vehicle.type, name: vehicle.name }));
           res.json(list).end();
         }).catch((err) => {
-          console.log('err', err);
+          // log only the message: err.client carries the session token
+          console.log('err', (err && err.error && err.error.message) || err);
           const resdata = {
             error: 'No vehicles',
           };
